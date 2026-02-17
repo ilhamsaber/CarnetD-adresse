@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="text-center mb-5">
+        <h2 class="text-hope-primary fw-bold">Bienvenue sur votre Espace Santé</h2>
+        <p class="lead text-muted">Bonjour {{ user.prenom }}, voici votre tableau de bord personnel.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-4">
+            <div class="card h-100 shadow border-0">
+                <div class="card-header bg-secondary text-white text-center fw-bold">
+                    👤 Mes Informations
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Nom :</strong> {{ user.nom }}</li>
+                        <li class="list-group-item"><strong>Prénom :</strong> {{ user.prenom }}</li>
+                        <li class="list-group-item"><strong>Email :</strong> {{ user.email }}</li>
+                        <li class="list-group-item"><strong>Téléphone :</strong> {{ user.telephone }}</li>
+                        <li class="list-group-item"><strong>Adresse :</strong> {{ user.adresse }}</li>
+                    </ul>
+                    <div class="mt-4 text-center">
+                        <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-secondary btn-sm">Modifier mes infos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 mb-4">
+            <div class="card h-100 shadow border-0">
+                <div class="card-header bg-hope-accent text-white text-center fw-bold">
+                    📅 Mon Rendez-vous
+                </div>
+                <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+                    
+                    {% if rdv %}
+                        <div class="alert alert-success w-100 py-4 mb-3">
+                            <h5 class="text-muted text-uppercase small ls-1">Rendez-vous confirmé</h5>
+                            <h1 class="display-4 fw-bold text-success">{{ rdv.heure_rdv }}</h1>
+                            <p class="lead mb-0 fw-bold">{{ rdv.date_rdv }}</p>
+                        </div>
+                        <p class="small text-muted">Veuillez vous présenter 10 minutes à l'avance.</p>
+                    {% else %}
+                        <div class="alert alert-light border w-100 mb-4">
+                            <span class="text-muted">Aucun rendez-vous programmé.</span>
+                        </div>
+                        <h5 class="mb-3">Besoin d'une consultation ?</h5>
+                        <a href="{{ url_for('appointment') }}" class="btn btn-lg btn-primary shadow-sm px-5">
+                            ➕ Prendre Rendez-vous
+                        </a>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

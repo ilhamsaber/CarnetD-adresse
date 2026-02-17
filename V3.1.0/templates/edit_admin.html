@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white fw-bold">
+                    ✏️ Modifier l'administrateur
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nom</label>
+                                <input type="text" name="nom" class="form-control" value="{{ admin.nom }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" name="prenom" class="form-control" value="{{ admin.prenom }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" value="{{ admin.email }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Téléphone</label>
+                                <input type="text" name="telephone" class="form-control" value="{{ admin.telephone }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Adresse</label>
+                                <input type="text" name="adresse" class="form-control" value="{{ admin.adresse }}">
+                            </div>
+                            
+                            <div class="col-12 mt-4">
+                                <div class="alert alert-info">
+                                    <small>🔒 Laissez le champ ci-dessous vide si vous ne voulez pas changer le mot de passe.</small>
+                                </div>
+                                <label class="form-label">Nouveau Mot de passe (Optionnel)</label>
+                                <input type="password" name="password" class="form-control" placeholder="Nouveau mot de passe...">
+                            </div>
+
+                            <div class="col-12 text-end mt-4">
+                                <a href="{{ url_for('super_admin') }}" class="btn btn-secondary me-2">Annuler</a>
+                                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

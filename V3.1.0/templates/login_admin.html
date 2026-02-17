@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center">
+        
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <div class="bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px;">
+                            <span class="fs-1">🩺</span>
+                        </div>
+                        <h2 class="fw-bold text-dark">Espace Praticien</h2>
+                        <p class="text-muted">Accès réservé au personnel médical</p>
+                    </div>
+
+                    <form action="{{ url_for('login_admin') }}" method="POST">
+                        
+                        <div class="mb-4">
+                            <label for="email" class="form-label fw-bold small text-uppercase text-muted">Identifiant / Email</label>
+                            <input type="email" class="form-control form-control-lg bg-light border-0" id="email" name="email" placeholder="dr.nom@medicare.com" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="password" class="form-label fw-bold small text-uppercase text-muted">Mot de passe</label>
+                            </div>
+                            <input type="password" class="form-control form-control-lg bg-light border-0" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-bold">
+                                Accéder au dossier
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <div class="d-flex align-items-center justify-content-center text-muted small">
+                            <span class="me-2">🔒</span>
+                            <span>Connexion sécurisée et chiffrée.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('home') }}" class="text-muted small text-decoration-none hover-underline">
+                    ← Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Focus bleu pour les médecins */
+    .form-control:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15); /* Ombre bleue légère */
+        color: #0d6efd;
+    }
+    
+    .hover-underline:hover {
+        text-decoration: underline !important;
+    }
+</style>
+{% endblock %}

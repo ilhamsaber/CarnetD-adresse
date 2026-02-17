@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4">
+                
+                <div class="card-header bg-white border-bottom py-4 text-center">
+                    <div class="bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px;">
+                        <span class="fs-3">✏️</span>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-1">Modifier le Dossier</h3>
+                    <p class="text-muted mb-0">{{ contact.nom }} {{ contact.prenom }}</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Catégorie</label>
+                                <select name="categorie" class="form-select form-select-lg bg-light border-0 shadow-none">
+                                    <option value="Patient" {% if contact.categorie == 'Patient' %}selected{% endif %}>Patient</option>
+                                    <option value="Fournisseur" {% if contact.categorie == 'Fournisseur' %}selected{% endif %}>Fournisseur</option>
+                                    <option value="Entreprise" {% if contact.categorie == 'Entreprise' %}selected{% endif %}>Entreprise</option>
+                                    <option value="Client" {% if contact.categorie == 'Client' %}selected{% endif %}>Client</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Note Médicale / Info</label>
+                                <input type="text" name="fonction" class="form-control form-control-lg bg-light border-0" value="{{ contact.fonction }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Nom</label>
+                                <input type="text" name="nom" class="form-control form-control-lg bg-light border-0" value="{{ contact.nom }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Prénom</label>
+                                <input type="text" name="prenom" class="form-control form-control-lg bg-light border-0" value="{{ contact.prenom }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Identifiant Email (non modifiable)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-0 text-muted">@</span>
+                                <input type="text" class="form-control form-control-lg bg-white border-0 ps-0" value="{{ contact.email }}" disabled>
+                            </div>
+                            <input type="hidden" name="email" value="{{ contact.email }}">
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Téléphone</label>
+                                <input type="text" name="telephone" class="form-control form-control-lg bg-light border-0" value="{{ contact.telephone }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Dernier Rendez-vous</label>
+                                <input type="text" name="rdv" class="form-control form-control-lg bg-light border-0" value="{{ contact.rdv }}" placeholder="JJ/MM/AAAA">
+                            </div>
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Adresse Résidentielle</label>
+                            <input type="text" name="adresse" class="form-control form-control-lg bg-light border-0" value="{{ contact.adresse }}">
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row gap-3">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1 rounded-pill shadow-sm fw-bold">
+                                Sauvegarder les modifications
+                            </button>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Focus discret pour les champs */
+    .form-control:focus, .form-select:focus {
+        background-color: #f8f9fa !important;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+    }
+</style>
+{% endblock %}

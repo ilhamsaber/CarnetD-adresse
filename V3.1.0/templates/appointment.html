@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <div class="bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px;">
+                <span class="fs-2">📅</span>
+            </div>
+            <h2 class="text-dark fw-bold">Gestion des Rendez-vous</h2>
+            <p class="text-muted">Espace de : <span class="fw-bold text-success">{{ user.prenom }} {{ user.nom }}</span></p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-5" style="border-radius: 15px;">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="mb-0 fw-bold text-dark">📋 Mes rendez-vous programmés</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if mes_rdv %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-secondary">
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Heure</th>
+                                <th>Statut</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rdv in mes_rdv %}
+                            <tr {% if rdv.status == 'Annulé par patient' %}class="table-light text-muted"{% endif %}>
+                                <td class="ps-4 fw-bold">{{ rdv.date_rdv }}</td>
+                                <td class="fw-bold">{{ rdv.heure_rdv }}</td>
+                                <td>
+                                    {% if rdv.status == 'Confirmé' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 border border-success">✅ Confirmé</span>
+                                    {% elif rdv.status == 'Refusé' %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 border border-danger">❌ Refusé</span>
+                                    {% elif rdv.status == 'Annulé par patient' %}
+                                        <span class="badge bg-secondary rounded-pill px-3">🚫 Annulé</span>
+                                    {% else %}
+                                        <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 border border-warning">⏳ En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if rdv.status != 'Refusé' and rdv.status != 'Annulé par patient' %}
+                                        <form action="{{ url_for('delete_rdv', id=rdv.id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler ce rendez-vous ?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                🗑️ Annuler
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">--</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-5 text-center text-muted">
+                    <p class="mb-0">Aucun rendez-vous pour le moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100 bg-success text-white rounded-4">
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold mb-3">1. Choisir une date</h5>
+                    <form action="{{ url_for('appointment') }}" method="GET" id="dateForm">
+                        <input type="date" name="date_selectionnee" id="date_selectionnee"
+                               class="form-control form-control-lg mb-3 border-0 shadow-sm" 
+                               value="{{ date_choisie }}" min="{{ date_today }}" required 
+                               onchange="document.getElementById('dateForm').submit()">
+                    </form>
+                    <p class="small opacity-75 mt-2">Les créneaux disponibles pour cette journée s'afficheront à droite.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm h-100 rounded-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold">2. Horaires pour le <span class="text-success">{{ date_choisie }}</span></h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        {% if creneaux %}
+                            {% for c in creneaux %}
+                                <div class="col-6 col-sm-4 col-md-3">
+                                    {% if c.etat == 'libre' %}
+                                        <form method="POST">
+                                            <input type="hidden" name="date_hidden" value="{{ date_choisie }}">
+                                            <input type="hidden" name="heure_hidden" value="{{ c.heure }}">
+                                            <input type="hidden" name="book_slot" value="true">
+                                            <button type="submit" class="btn btn-outline-success w-100 py-2 fw-bold rounded-3 shadow-sm hover-grow">
+                                                {{ c.heure }}
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-light w-100 py-2 disabled text-muted border-0" style="opacity: 0.5;">
+                                            <span class="text-decoration-line-through">{{ c.heure }}</span>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-12 text-center py-5">
+                                <p class="text-muted">Veuillez sélectionner une date pour voir les disponibilités.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-grow:hover { transform: scale(1.05); transition: 0.2s; }
+</style>
+{% endblock %}

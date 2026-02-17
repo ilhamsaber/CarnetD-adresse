@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-7">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                
+                <div class="card-header bg-primary py-4 text-center">
+                    <h4 class="text-white fw-bold mb-0">
+                        <span class="me-2">✉️</span> Nouveau Message
+                    </h4>
+                    <p class="text-white-50 small mb-0 mt-1">Patient : {{ patient.prenom }} {{ patient.nom }}</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Destinataire</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0">À</span>
+                                <input type="text" class="form-control bg-light border-0 fw-semibold" value="{{ patient.email }}" disabled>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Sujet du message</label>
+                            <select name="subject" class="form-select border-0 bg-light shadow-none">
+                                <option value="Rappel de Rendez-vous - MediCare">⏰ Rappel de Rendez-vous</option>
+                                <option value="Résultats d'analyses - MediCare">📄 Résultats d'analyses disponibles</option>
+                                <option value="Information importante - MediCare">⚠️ Information importante</option>
+                                <option value="Suivi post-consultation - MediCare">🩺 Suivi post-consultation</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Votre Message</label>
+                            <textarea name="message" class="form-control border-0 bg-light p-3" rows="8" required 
+                                      style="resize: none; border-radius: 12px;">Bonjour {{ patient.prenom }},
+
+Ceci est un message du cabinet médical concernant votre dossier.
+
+Cordialement,
+L'équipe MediCare.</textarea>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between pt-3">
+                            <a href="{{ url_for('dashboard') }}" class="text-decoration-none text-muted fw-bold small text-uppercase">
+                                ✕ Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm fw-bold">
+                                Envoyer <span class="ms-2">✈️</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                    <i class="fas fa-lock me-1"></i> 
+                    Les communications par email sont envoyées via le serveur sécurisé du cabinet.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Effet de focus sur le textarea */
+    textarea:focus {
+        background-color: #ffffff !important;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1) !important;
+        outline: none;
+    }
+</style>
+{% endblock %}

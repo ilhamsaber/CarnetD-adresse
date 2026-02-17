@@ -1,0 +1,10 @@
+# Ignorer tous les fichiers texte
+*.txt
+
+# Ignorer tous les fichiers CSV
+*.csv
+
+# Ignorer les bases de données (exemples courants)
+*.db
+*.sqlite3
+*.sql

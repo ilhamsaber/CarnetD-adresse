@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center">
+        
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <div class="bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px;">
+                            <span class="fs-1">👋</span>
+                        </div>
+                        <h2 class="fw-bold text-dark">Espace Patient</h2>
+                        <p class="text-muted">Heureux de vous revoir !</p>
+                    </div>
+
+                    <form action="{{ url_for('login_patient') }}" method="POST">
+                        
+                        <div class="mb-4">
+                            <label for="email" class="form-label fw-bold small text-uppercase text-muted">Adresse Email</label>
+                            <input type="email" class="form-control form-control-lg bg-light border-0" id="email" name="email" placeholder="votre@email.com" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="password" class="form-label fw-bold small text-uppercase text-muted">Mot de passe</label>
+                                <a href="#" class="small text-muted text-decoration-none">Oublié ?</a>
+                            </div>
+                            <input type="password" class="form-control form-control-lg bg-light border-0" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm fw-bold">
+                                Se connecter
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="text-muted small mb-0">
+                            Nouveau sur MediCare ? 
+                            <a href="{{ url_for('register') }}" class="fw-bold text-success text-decoration-none">Créer un compte</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('home') }}" class="text-muted small text-decoration-none hover-underline">
+                    ← Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Petit effet focus sur les champs */
+    .form-control:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.15); /* Ombre verte légère */
+    }
+    .hover-underline:hover {
+        text-decoration: underline !important;
+    }
+</style>
+{% endblock %}

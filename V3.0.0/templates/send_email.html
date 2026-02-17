@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                📧 Envoyer un message à {{ patient.nom }} {{ patient.prenom }}
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Destinataire</label>
+                        <input type="text" class="form-control" value="{{ patient.email }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sujet</label>
+                        <select name="subject" class="form-select">
+                            <option value="Rappel de Rendez-vous - Clinic Hope">Rappel de Rendez-vous</option>
+                            <option value="Résultats d'analyses - Clinic Hope">Résultats d'analyses disponibles</option>
+                            <option value="Information importante - Clinic Hope">Information importante</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Message</label>
+                        <textarea name="message" class="form-control" rows="6" required>Bonjour {{ patient.prenom }},
+
+Ceci est un message de la Clinic Hope concernant votre dossier.
+
+Cordialement,
+L'équipe médicale.</textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-primary">✈️ Envoyer l'Email</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center">
+        
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <div class="bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px;">
+                            <span class="fs-1">📝</span>
+                        </div>
+                        <h2 class="fw-bold text-dark">Nouveau Patient</h2>
+                        <p class="text-muted">Créez votre dossier numérique</p>
+                    </div>
+
+                    <form action="{{ url_for('register') }}" method="POST">
+                        
+                        <div class="mb-3">
+                            <label for="nom" class="form-label fw-bold small text-uppercase text-muted">Nom Complet</label>
+                            <input type="text" class="form-control form-control-lg bg-light border-0" id="nom" name="nom" placeholder="ex: Jean Dupont" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-bold small text-uppercase text-muted">Adresse Email</label>
+                            <input type="email" class="form-control form-control-lg bg-light border-0" id="email" name="email" placeholder="votre@email.com" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold small text-uppercase text-muted">Mot de passe</label>
+                            <input type="password" class="form-control form-control-lg bg-light border-0" id="password" name="password" placeholder="••••••••" required>
+                            
+                            <div class="alert alert-light border mt-2 py-2 d-flex align-items-start shadow-sm">
+                                <span class="me-2">ℹ️</span>
+                                <small class="text-muted" style="line-height: 1.2;">
+                                    8 caractères min, 1 Majuscule, 1 Chiffre et 1 Symbole (@$!%*?&).
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm fw-bold">
+                                Créer mon compte
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="text-muted small mb-0">
+                            Déjà inscrit ? 
+                            <a href="{{ url_for('login_patient') }}" class="fw-bold text-success text-decoration-none">Se connecter</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('home') }}" class="text-muted small text-decoration-none hover-underline">
+                    ← Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Focus vert pour les patients */
+    .form-control:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.15);
+    }
+    .hover-underline:hover {
+        text-decoration: underline !important;
+    }
+</style>
+{% endblock %}

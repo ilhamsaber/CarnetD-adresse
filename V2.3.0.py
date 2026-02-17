@@ -1,0 +1,521 @@
+import re
+import csv
+import tkinter as tk
+from tkinter import ttk, messagebox, simpledialog
+import hashlib
+import os
+
+# --- CHARTE GRAPHIQUE ---
+COULEUR_PRIMAIRE = "#007cc3"    # Bleu Espoir
+COULEUR_SECONDAIRE = "#e3f2fd"  # Bleu très pâle
+COULEUR_ACCENT = "#00bfa5"      # Vert Sarcelle
+COULEUR_TEXTE = "#2c3e50"       # Gris sombre
+FONT_TITRE = ("Segoe UI", 18, "bold")
+FONT_LABEL = ("Segoe UI", 10)
+FONT_BTN = ("Segoe UI", 10, "bold")
+TXT_MDP_RULES = "⚠️ 8 car. min, 1 Lettre, 1 Chiffre, 1 Spécial (@$!%*?&_#)"
+
+# --- GESTION AUTHENTIFICATION (Utilisateurs) ---
+
+class AuthManager:
+    def __init__(self, filename="users_hope_v3.csv"):
+        self.filename = filename
+        self.users = {} 
+        self.load_users()
+        # Super Admin par défaut
+        if "admin@hope.com" not in self.users:
+            self.create_user(
+                email="admin@hope.com", 
+                password="Admin@123", 
+                role="superadmin",
+                nom="Directeur", prenom="General", adresse="Direction",
+                telephone="+00 000 000 000"
+            )
+
+    def hash_password(self, password, salt=None):
+        if salt is None: salt = os.urandom(16).hex()
+        pwd_hash = hashlib.sha256((salt + password).encode('utf-8')).hexdigest()
+        return salt, pwd_hash
+
+    def validate_phone(self, telephone):
+        # Nettoyage et Regex stricte
+        telephone = re.sub(r"\s+", " ", telephone.strip())
+        if not re.match(r"^\+\d{1,3} \d{2,3} \d{3} \d{3}$", telephone):
+            return False, "Tél invalide (Format: +33 612 345 678)"
+        return True, telephone
+
+    def check_password_complexity(self, password):
+        if len(password) < 8: return False, "Mot de passe trop court."
+        if not re.search(r"[A-Za-z]", password): return False, "Manque une lettre."
+        if not re.search(r"\d", password): return False, "Manque un chiffre."
+        if not re.search(r"[@$!%*?&_#]", password): return False, "Manque un caractère spécial."
+        return True, ""
+
+    def create_user(self, email, password, role, nom, prenom, adresse, telephone):
+        if email in self.users: return False, "Email déjà utilisé."
+        
+        valid_p, msg_p = self.check_password_complexity(password)
+        if not valid_p: return False, msg_p
+
+        valid_t, res_t = self.validate_phone(telephone)
+        if not valid_t: return False, res_t
+        telephone = res_t
+
+        salt, pwd_hash = self.hash_password(password)
+        
+        self.users[email] = {
+            'email': email, 'salt': salt, 'hash': pwd_hash, 'role': role,
+            'nom': nom.upper(), 'prenom': prenom.capitalize(), 
+            'adresse': adresse, 'telephone': telephone
+        }
+        self.save_users()
+        return True, "Compte créé avec succès."
+
+    def update_user_info(self, email, nom, prenom, adresse, telephone, new_pass=None):
+        if email not in self.users: return False, "Utilisateur introuvable."
+        
+        valid_t, res_t = self.validate_phone(telephone)
+        if not valid_t: return False, res_t
+
+        user = self.users[email]
+        user['nom'] = nom.upper()
+        user['prenom'] = prenom.capitalize()
+        user['adresse'] = adresse
+        user['telephone'] = res_t
+        
+        if new_pass:
+            valid, msg = self.check_password_complexity(new_pass)
+            if not valid: return False, msg
+            salt, pwd_hash = self.hash_password(new_pass)
+            user['salt'] = salt
+            user['hash'] = pwd_hash
+            
+        self.save_users()
+        return True, "Profil mis à jour."
+
+    def login(self, email, password):
+        if email not in self.users: return False, None, None
+        u = self.users[email]
+        _, check = self.hash_password(password, u['salt'])
+        if check == u['hash']: return True, u['role'], u
+        return False, None, None
+
+    def get_all_admins(self):
+        return [u for u in self.users.values() if u['role'] == 'admin']
+
+    def save_users(self):
+        with open(self.filename, "w", newline="", encoding="utf-8") as f:
+            fields = ["email", "salt", "hash", "role", "nom", "prenom", "adresse", "telephone"]
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            for u in self.users.values(): writer.writerow(u)
+
+    def load_users(self):
+        if not os.path.exists(self.filename): return
+        try:
+            with open(self.filename, encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader: self.users[row["email"]] = row
+        except: pass
+
+# --- GESTION PATIENTS (Dossiers Médicaux) ---
+
+class PatientManager:
+    def __init__(self, filename="patients_hope_v3.csv"):
+        self.filename = filename
+        self.patients = {} 
+        self.load()
+
+    def add_or_update(self, nom, prenom, email, tel, rdv=""):
+        tel = re.sub(r"\s+", " ", tel.strip())
+        if not re.match(r"^\+\d{1,3} \d{2,3} \d{3} \d{3}$", tel):
+            raise ValueError("Téléphone invalide (Format: +33 612 345 678)")
+
+        p = {
+            'nom': nom.upper(), 'prenom': prenom.capitalize(), 
+            'email': email, 'tel': tel, 'rdv': rdv
+        }
+        self.patients[email] = p
+        self.save()
+
+    # Appelé quand le patient change son tél depuis son profil
+    def sync_contact_info(self, email, new_tel):
+        if email in self.patients:
+            self.patients[email]['tel'] = new_tel
+            self.save()
+
+    def get_patient(self, email):
+        return self.patients.get(email)
+
+    def save(self):
+        with open(self.filename, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=["nom", "prenom", "email", "tel", "rdv"])
+            writer.writeheader()
+            for p in self.patients.values(): writer.writerow(p)
+
+    def load(self):
+        if not os.path.exists(self.filename): return
+        try:
+            with open(self.filename, encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader: self.patients[row["email"]] = row
+        except: pass
+
+# --- UI APP ---
+
+class ClinicHopeApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("🏥 Clinic Hope - Management System")
+        self.geometry("1100x700")
+        self.state('zoomed') 
+        
+        self.auth = AuthManager()
+        self.patients_db = PatientManager()
+        self.current_user = None
+
+        self.setup_styles()
+        self.container = tk.Frame(self, bg="white")
+        self.container.pack(fill="both", expand=True)
+        
+        self.show_login()
+
+    def setup_styles(self):
+        style = ttk.Style()
+        style.theme_use('clam')
+        style.configure("TFrame", background="white")
+        style.configure("TLabel", background="white", foreground=COULEUR_TEXTE, font=FONT_LABEL)
+        style.configure("Header.TLabel", font=("Helvetica", 24, "bold"), foreground=COULEUR_PRIMAIRE)
+        style.configure("TButton", background=COULEUR_PRIMAIRE, foreground="white", font=FONT_BTN, borderwidth=0)
+        style.map("TButton", background=[('active', COULEUR_ACCENT)])
+        style.configure("Accent.TButton", background=COULEUR_ACCENT)
+        style.configure("TCheckbutton", background="white", font=("Arial", 9))
+
+    def clear_view(self):
+        for w in self.container.winfo_children(): w.destroy()
+
+    def create_password_entry(self, parent, show_param="•"):
+        frame = tk.Frame(parent, bg="white")
+        entry = ttk.Entry(frame, show=show_param, width=25)
+        entry.pack(side="left", fill="x", expand=True)
+        var = tk.BooleanVar()
+        def toggle(): entry.config(show="" if var.get() else "•")
+        cb = ttk.Checkbutton(frame, text="👁️", variable=var, command=toggle, style="TCheckbutton")
+        cb.pack(side="right", padx=5)
+        return frame, entry
+
+    # ================= LOGIN =================
+    def show_login(self):
+        self.clear_view()
+        self.current_user = None
+
+        frame = tk.Frame(self.container, bg=COULEUR_SECONDAIRE)
+        frame.place(relx=0.5, rely=0.5, anchor="center", width=450, height=550)
+
+        tk.Label(frame, text="🏥 Clinic Hope", bg=COULEUR_SECONDAIRE, fg=COULEUR_PRIMAIRE, font=("Helvetica", 28, "bold")).pack(pady=(40, 10))
+        tk.Label(frame, text="Portail Sécurisé", bg=COULEUR_SECONDAIRE, fg="gray", font=("Helvetica", 12)).pack(pady=(0, 30))
+
+        tk.Label(frame, text="Email", bg=COULEUR_SECONDAIRE).pack(anchor="w", padx=40)
+        e_email = ttk.Entry(frame, font=("Arial", 11)); e_email.pack(fill="x", padx=40, pady=5)
+
+        tk.Label(frame, text="Mot de passe", bg=COULEUR_SECONDAIRE).pack(anchor="w", padx=40)
+        p_frame, e_pass = self.create_password_entry(frame, "•")
+        p_frame.config(bg=COULEUR_SECONDAIRE) # Fix couleur fond
+        p_frame.pack(fill="x", padx=40, pady=5)
+
+        def do_login():
+            ok, role, data = self.auth.login(e_email.get(), e_pass.get())
+            if ok:
+                self.current_user = data
+                if role == "superadmin": self.show_super_admin()
+                elif role == "admin": self.show_admin_dashboard()
+                elif role == "patient": self.show_patient_dashboard()
+            else:
+                messagebox.showerror("Erreur", "Identifiants incorrects")
+
+        ttk.Button(frame, text="SE CONNECTER", command=do_login).pack(fill="x", padx=40, pady=20)
+        
+        tk.Label(frame, text="___________ Nouveaux Patients ___________", bg=COULEUR_SECONDAIRE, fg="gray").pack(pady=10)
+        ttk.Button(frame, text="Activer mon compte Patient", style="Accent.TButton", command=self.show_activate_patient).pack(fill="x", padx=40)
+
+    # ================= ACTIVATION PATIENT =================
+    def show_activate_patient(self):
+        win = tk.Toplevel(self)
+        win.title("Activation Compte Patient")
+        win.geometry("450x450")
+        win.configure(bg="white")
+
+        tk.Label(win, text="Activation Dossier", font=("Arial", 14, "bold"), bg="white", fg=COULEUR_PRIMAIRE).pack(pady=10)
+        tk.Label(win, text="Email fourni à l'accueil :", bg="white").pack()
+        e_mail = ttk.Entry(win, width=30); e_mail.pack(pady=5)
+
+        tk.Label(win, text="Choisissez votre Mot de passe :", bg="white").pack(pady=(10,0))
+        tk.Label(win, text=TXT_MDP_RULES, bg="white", fg="red", font=("Arial", 8)).pack()
+        p_frame, e_p1 = self.create_password_entry(win)
+        p_frame.pack(pady=5)
+        
+        def valider():
+            email = e_mail.get().strip()
+            pwd = e_p1.get().strip()
+            
+            patient_data = self.patients_db.get_patient(email)
+            if not patient_data:
+                messagebox.showerror("Erreur", "Aucun dossier trouvé. Contactez le secrétariat.")
+                return
+
+            ok, msg = self.auth.create_user(
+                email, pwd, "patient", 
+                patient_data['nom'], patient_data['prenom'], "Non renseignée", patient_data['tel']
+            )
+            if ok:
+                messagebox.showinfo("Bienvenue", "Compte activé ! Connectez-vous.")
+                win.destroy()
+            else:
+                messagebox.showerror("Erreur", msg)
+
+        ttk.Button(win, text="Activer le compte", command=valider).pack(pady=20)
+
+    # ================= SUPER ADMIN =================
+    def show_super_admin(self):
+        self.clear_view()
+        
+        head = tk.Frame(self.container, bg=COULEUR_PRIMAIRE, height=80)
+        head.pack(fill="x")
+        tk.Label(head, text="⚙️ Administration RH - Clinic Hope", bg=COULEUR_PRIMAIRE, fg="white", font=FONT_TITRE).pack(side="left", padx=20, pady=20)
+        ttk.Button(head, text="Déconnexion", command=self.show_login).pack(side="right", padx=20)
+
+        body = tk.Frame(self.container, bg="white")
+        body.pack(fill="both", expand=True, padx=20, pady=20)
+
+        # Formulaire
+        form_frame = tk.LabelFrame(body, text=" Embaucher un Admin ", bg="white", font=("Arial", 12, "bold"))
+        form_frame.pack(side="left", fill="y", padx=10, ipadx=10, ipady=10)
+
+        entries = {}
+        fields = ["Nom", "Prénom", "Adresse", "Téléphone", "Email"]
+        
+        for f in fields:
+            tk.Label(form_frame, text=f, bg="white").pack(anchor="w", pady=(5, 0))
+            e = ttk.Entry(form_frame, width=35)
+            e.pack(pady=2)
+            entries[f] = e
+            if f == "Téléphone":
+                 tk.Label(form_frame, text="(Format: +33 612 345 678)", font=("Arial", 8), bg="white", fg="gray").pack(anchor="w")
+
+        tk.Label(form_frame, text="Mot de passe", bg="white").pack(anchor="w", pady=(5, 0))
+        tk.Label(form_frame, text=TXT_MDP_RULES, bg="white", fg="red", font=("Arial", 7)).pack(anchor="w")
+        p_frame, e_pass = self.create_password_entry(form_frame)
+        p_frame.pack(pady=2, fill="x")
+        entries["Mot de passe"] = e_pass
+        
+        def add_admin():
+            ok, msg = self.auth.create_user(
+                entries["Email"].get(), entries["Mot de passe"].get(), "admin",
+                entries["Nom"].get(), entries["Prénom"].get(), entries["Adresse"].get(),
+                entries["Téléphone"].get()
+            )
+            if ok:
+                messagebox.showinfo("Succès", msg)
+                refresh_list()
+                for k, e in entries.items(): e.delete(0, tk.END)
+            else:
+                messagebox.showerror("Erreur", msg)
+
+        ttk.Button(form_frame, text="Créer le Compte", command=add_admin).pack(pady=20, fill="x")
+
+        # Liste Admins - AJOUT COLONNE ADRESSE
+        list_frame = tk.Frame(body, bg="white")
+        list_frame.pack(side="right", fill="both", expand=True, padx=10)
+        
+        tree = ttk.Treeview(list_frame, columns=("nom", "prenom", "email", "tel", "adresse"), show="headings")
+        tree.heading("nom", text="Nom"); tree.column("nom", width=100)
+        tree.heading("prenom", text="Prénom"); tree.column("prenom", width=100)
+        tree.heading("email", text="Email"); tree.column("email", width=150)
+        tree.heading("tel", text="Téléphone"); tree.column("tel", width=120)
+        tree.heading("adresse", text="Adresse"); tree.column("adresse", width=150)
+        tree.pack(fill="both", expand=True)
+
+        def refresh_list():
+            for i in tree.get_children(): tree.delete(i)
+            for u in self.auth.get_all_admins():
+                tree.insert("", "end", values=(u['nom'], u['prenom'], u['email'], u['telephone'], u['adresse']))
+        
+        refresh_list()
+
+    # ================= ADMIN DASHBOARD =================
+    def show_admin_dashboard(self):
+        self.clear_view()
+        u = self.current_user
+        
+        nav = tk.Frame(self.container, bg=COULEUR_PRIMAIRE, height=60)
+        nav.pack(fill="x")
+        tk.Label(nav, text=f"Dr. {u['nom']} {u['prenom']}", bg=COULEUR_PRIMAIRE, fg="white", font=FONT_TITRE).pack(side="left", padx=20)
+        
+        def edit_my_profile():
+            win = tk.Toplevel(self)
+            win.title("Modifier mon profil Admin")
+            fresh_user = self.auth.users[u['email']]
+
+            fields = {"Nom": fresh_user['nom'], "Prénom": fresh_user['prenom'], 
+                      "Adresse": fresh_user['adresse'], "Téléphone": fresh_user['telephone']}
+            ents = {}
+            for i, (k, v) in enumerate(fields.items()):
+                tk.Label(win, text=k).grid(row=i, column=0, padx=10, sticky="w")
+                e = ttk.Entry(win, width=30); e.insert(0, v); e.grid(row=i, column=1, padx=10, pady=5)
+                ents[k] = e
+            
+            tk.Label(win, text="Nouveau MP (Laisser vide si inchangé):", fg="blue").grid(row=4, column=0, columnspan=2, pady=(10,0))
+            tk.Label(win, text=TXT_MDP_RULES, font=("Arial", 7), fg="gray").grid(row=5, column=0, columnspan=2)
+            p_frame, e_pass = self.create_password_entry(win, "•")
+            p_frame.grid(row=6, column=0, columnspan=2, padx=10, pady=5)
+
+            def save():
+                pwd = e_pass.get() if e_pass.get() else None
+                # Mise à jour
+                ok, msg = self.auth.update_user_info(
+                    fresh_user['email'], ents["Nom"].get(), ents["Prénom"].get(), 
+                    ents["Adresse"].get(), ents["Téléphone"].get(), pwd
+                )
+                
+                if ok:
+                    # Logique de déconnexion UNIQUEMENT si MP changé
+                    if pwd:
+                        messagebox.showinfo("Succès", "Mot de passe modifié. Veuillez vous reconnecter.")
+                        win.destroy()
+                        self.show_login()
+                    else:
+                        # Sinon on reste connecté et on rafraichit
+                        messagebox.showinfo("Succès", "Informations mises à jour.")
+                        self.current_user = self.auth.users[fresh_user['email']] # Refresh RAM
+                        win.destroy()
+                        self.show_admin_dashboard() # Refresh Header
+                else: 
+                    messagebox.showerror("Erreur", msg)
+            
+            ttk.Button(win, text="Enregistrer", command=save).grid(row=7, columnspan=2, pady=15)
+
+        ttk.Button(nav, text="Mon Profil", command=edit_my_profile).pack(side="right", padx=10, pady=10)
+        ttk.Button(nav, text="Déconnexion", command=self.show_login).pack(side="right", padx=10)
+
+        content = tk.Frame(self.container, bg=COULEUR_SECONDAIRE, padx=20, pady=20)
+        content.pack(fill="both", expand=True)
+
+        p_frame = tk.Frame(content, bg="white", padx=20, pady=20)
+        p_frame.pack(fill="both", expand=True)
+        tk.Label(p_frame, text="Gestion des Dossiers Patients", font=("Arial", 16, "bold"), bg="white", fg=COULEUR_PRIMAIRE).pack(anchor="w", pady=(0, 20))
+
+        tools = tk.Frame(p_frame, bg="white")
+        tools.pack(fill="x", pady=10)
+        e_search = ttk.Entry(tools, width=30); e_search.pack(side="left")
+        
+        tree = ttk.Treeview(p_frame, columns=("nom", "prenom", "email", "tel", "rdv"), show="headings")
+        tree.heading("nom", text="Nom"); tree.heading("prenom", text="Prénom")
+        tree.heading("email", text="Email"); tree.heading("tel", text="Tél"); tree.heading("rdv", text="RDV")
+        tree.pack(fill="both", expand=True)
+
+        def refresh_p():
+            for i in tree.get_children(): tree.delete(i)
+            filter_txt = e_search.get().lower()
+            for p in self.patients_db.patients.values():
+                if filter_txt in p['nom'].lower() or filter_txt in p['email'].lower():
+                    tree.insert("", "end", values=(p['nom'], p['prenom'], p['email'], p['tel'], p['rdv']))
+
+        ttk.Button(tools, text="🔍 Chercher", command=refresh_p).pack(side="left", padx=5)
+
+        def add_p():
+            win = tk.Toplevel(self)
+            win.title("Nouveau Patient")
+            form = {}
+            for f in ["Nom", "Prénom", "Email", "Téléphone"]:
+                tk.Label(win, text=f).pack()
+                e = ttk.Entry(win); e.pack(); form[f]=e
+                if f == "Téléphone": tk.Label(win, text="(Format: +33 ...)", font=("Arial",8)).pack()
+            
+            def save_p():
+                try:
+                    self.patients_db.add_or_update(
+                        form["Nom"].get(), form["Prénom"].get(), form["Email"].get(), form["Téléphone"].get()
+                    )
+                    refresh_p(); win.destroy()
+                except ValueError as ve: messagebox.showerror("Erreur", str(ve))
+            ttk.Button(win, text="Créer Dossier", command=save_p).pack(pady=10)
+
+        ttk.Button(tools, text="➕ Nouveau Dossier", command=add_p).pack(side="right")
+        refresh_p()
+
+    # ================= PATIENT DASHBOARD =================
+    def show_patient_dashboard(self):
+        self.clear_view()
+        u = self.current_user
+        # On recupere les infos médicales (RDV etc) via l'email
+        p_data = self.patients_db.get_patient(u['email'])
+        
+        tk.Label(self.container, text=f"Espace Patient : {u['prenom']}", font=FONT_TITRE, bg="white", fg=COULEUR_PRIMAIRE).pack(pady=30)
+        
+        card = tk.Frame(self.container, bg=COULEUR_SECONDAIRE, padx=30, pady=30)
+        card.pack()
+        
+        tk.Label(card, text="MES INFORMATIONS", font=("Arial", 12, "bold"), bg=COULEUR_SECONDAIRE).pack(pady=(0,10))
+        
+        # Affichage des infos (depuis Auth pour adresse/tel à jour, depuis PatientDB pour RDV)
+        infos = f"""
+        Nom      : {u['nom']}
+        Prénom   : {u['prenom']}
+        Email    : {u['email']}
+        Téléphone: {u['telephone']}
+        Adresse  : {u.get('adresse', 'Non renseignée')}
+        
+        📅 RDV à venir : {p_data.get('rdv', 'Aucun') if p_data else 'Aucun'}
+        """
+        tk.Label(card, text=infos, justify="left", font=("Consolas", 11), bg=COULEUR_SECONDAIRE).pack()
+
+        # MODIFICATION DU PROFIL PATIENT
+        def edit_profile():
+            win = tk.Toplevel(self)
+            win.title("Modifier mes coordonnées")
+            fresh_u = self.auth.users[u['email']]
+
+            # On laisse le patient modifier Adresse et Téléphone (pas Nom/Prenom pour éviter incohérence médicale)
+            tk.Label(win, text="Adresse :").pack(anchor="w", padx=10)
+            e_adr = ttk.Entry(win, width=30); e_adr.pack(padx=10); e_adr.insert(0, fresh_u['adresse'])
+
+            tk.Label(win, text="Téléphone :").pack(anchor="w", padx=10)
+            e_tel = ttk.Entry(win, width=30); e_tel.pack(padx=10); e_tel.insert(0, fresh_u['telephone'])
+
+            tk.Label(win, text="Nouveau Mot de passe (Optionnel) :", fg="blue").pack(pady=(10,0))
+            tk.Label(win, text=TXT_MDP_RULES, font=("Arial",7), fg="gray").pack()
+            p_frame, e_new_p = self.create_password_entry(win)
+            p_frame.pack()
+
+            def save():
+                pwd = e_new_p.get() if e_new_p.get() else None
+                # Update Auth
+                ok, msg = self.auth.update_user_info(
+                    fresh_u['email'], fresh_u['nom'], fresh_u['prenom'], 
+                    e_adr.get(), e_tel.get(), pwd
+                )
+                if ok:
+                    # Sync du téléphone vers la base médicale (PatientDB)
+                    self.patients_db.sync_contact_info(fresh_u['email'], e_tel.get())
+
+                    if pwd:
+                        messagebox.showinfo("Succès", "Mot de passe changé. Veuillez vous reconnecter.")
+                        win.destroy()
+                        self.show_login()
+                    else:
+                        messagebox.showinfo("Succès", "Coordonnées mises à jour.")
+                        self.current_user = self.auth.users[fresh_u['email']]
+                        win.destroy()
+                        self.show_patient_dashboard()
+                else:
+                    messagebox.showerror("Erreur", msg)
+
+            ttk.Button(win, text="Enregistrer Modifications", command=save).pack(pady=15)
+
+        ttk.Button(card, text="🖊️ Modifier mes infos / Mot de passe", command=edit_profile).pack(pady=(20,0))
+        ttk.Button(self.container, text="Se Déconnecter", command=self.show_login).pack(pady=30)
+
+
+if __name__ == "__main__":
+    app = ClinicHopeApp()
+    app.mainloop()

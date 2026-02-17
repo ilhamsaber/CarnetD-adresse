@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<div class="modern-wrapper">
+
+    <div class="animated-bg-shape shape-1"></div>
+    <div class="animated-bg-shape shape-2"></div>
+
+    <div class="container position-relative z-index-2 pt-5 mt-5">
+        <div class="row align-items-center min-vh-75">
+            
+            <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right" data-aos-duration="1000">
+                <span class="badge bg-soft-blue text-primary mb-3 px-3 py-2 rounded-pill fw-bold">
+                    👋 Bienvenue sur HopeClinic
+                </span>
+                <h1 class="display-4 fw-bold text-dark mb-4 lh-sm">
+                    Votre santé, <br>
+                    <span class="text-gradient">notre priorité absolue.</span>
+                </h1>
+                <p class="lead text-muted mb-5">
+                    Simplifiez votre parcours de soin avec <strong>HopeClinic</strong>. Prenez rendez-vous, consultez vos dossiers et échangez avec vos praticiens en toute sécurité.
+                </p>
+
+                <div class="d-flex gap-3">
+                    {% if not session.get('user_id') %}
+                        <a href="{{ url_for('login_patient') }}" class="btn-modern btn-primary-gradient pulse-anim">
+                            Commencer maintenant
+                        </a>
+                        <a href="#portals" class="btn-modern btn-outline-modern">
+                            En savoir plus
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard' if session['role'] == 'admin' else 'appointment') }}" class="btn-modern btn-primary-gradient">
+                            Accéder à mon espace
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6 text-center" data-aos="fade-left" data-aos-duration="1200">
+                <div class="image-floating-container">
+                    <img src="https://img.freepik.com/free-vector/doctors-concept-illustration_114360-1515.jpg" 
+                         class="img-fluid floating-img" 
+                         alt="Medical Team">
+                    
+                    <div class="floating-card glass-effect">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-circle bg-success text-white">✓</div>
+                            <div class="ms-3 text-start">
+                                <span class="d-block fw-bold small text-dark">Rendez-vous</span>
+                                <span class="d-block x-small text-muted">Confirmé pour 10h30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not session.get('user_id') %}
+    <div id="portals" class="container py-5 mt-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="fw-bold">Choisissez votre portail</h2>
+            <p class="text-muted">Un accès dédié pour chaque utilisateur</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-modern h-100">
+                    <div class="card-icon bg-blue-light mb-4">👤</div>
+                    <h3 class="h4 fw-bold mb-3">Espace Patient</h3>
+                    <p class="text-muted mb-4">Gérez vos rendez-vous et accédez à vos documents médicaux en un clic.</p>
+                    <a href="{{ url_for('login_patient') }}" class="link-arrow">Se connecter <span class="arrow">→</span></a>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-modern h-100">
+                    <div class="card-icon bg-green-light mb-4">🩺</div>
+                    <h3 class="h4 fw-bold mb-3">Espace Médecin</h3>
+                    <p class="text-muted mb-4">Suivez vos patients, gérez votre agenda et rédigez vos ordonnances.</p>
+                    <a href="{{ url_for('login_admin') }}" class="link-arrow text-success">Se connecter <span class="arrow">→</span></a>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-modern h-100">
+                    <div class="card-icon bg-purple-light mb-4">⚡</div>
+                    <h3 class="h4 fw-bold mb-3">Administration</h3>
+                    <p class="text-muted mb-4">Gestion globale de la plateforme, des utilisateurs et des paramètres.</p>
+                    <a href="{{ url_for('login_superadmin') }}" class="link-arrow text-purple">Se connecter <span class="arrow">→</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="container py-5 mt-5 border-top">
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="mb-0 text-muted">&copy; 2024 HopeClinic. Tous droits réservés.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="text-muted text-decoration-none me-3">Confidentialité</a>
+                <a href="#" class="text-muted text-decoration-none">Support</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({
+        once: true,
+        offset: 50,
+        duration: 800,
+        easing: 'ease-out-cubic'
+    });
+</script>
+
+<style>
+    /* --- BASES --- */
+    :root {
+        --primary-color: #2563eb;
+        --secondary-color: #64748b;
+        --accent-gradient: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f8fafc;
+        color: #1e293b;
+        overflow-x: hidden;
+    }
+
+    /* --- FORMES D'ARRIÈRE-PLAN --- */
+    .animated-bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.5;
+        z-index: 0;
+        animation: floatShape 20s infinite alternate;
+    }
+    .shape-1 { width: 500px; height: 500px; background: #bfdbfe; top: -100px; right: -100px; }
+    .shape-2 { width: 400px; height: 400px; background: #e2e8f0; bottom: 0; left: -100px; animation-delay: -5s; }
+
+    @keyframes floatShape {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(50px, 50px); }
+    }
+
+    /* --- TYPOGRAPHIE --- */
+    .text-gradient {
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+    }
+    
+    .bg-soft-blue { background-color: #dbeafe; color: #1e40af; }
+
+    /* --- BOUTONS MODERNES --- */
+    .btn-modern {
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: inline-block;
+    }
+    .btn-primary-gradient {
+        background: var(--accent-gradient);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    }
+    .btn-primary-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        color: white;
+    }
+    .btn-outline-modern {
+        background: white;
+        border: 2px solid #e2e8f0;
+        color: #64748b;
+    }
+    .btn-outline-modern:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    /* Animation de pulsation */
+    .pulse-anim { animation: pulse-shadow 2s infinite; }
+    @keyframes pulse-shadow {
+        0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    /* --- IMAGE FLOTTANTE --- */
+    .image-floating-container { position: relative; }
+    .floating-img {
+        animation: floatImage 6s ease-in-out infinite;
+    }
+    @keyframes floatImage {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .floating-card {
+        position: absolute; bottom: 20px; left: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        padding: 15px 20px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        animation: floatCard 5s ease-in-out infinite;
+        animation-delay: 1s;
+    }
+    @keyframes floatCard {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    .icon-circle { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+
+    /* --- CARTES PORTAIL --- */
+    .card-modern {
+        background: white;
+        padding: 2rem;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+    .card-modern:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: #bfdbfe;
+    }
+    
+    .card-icon {
+        width: 60px; height: 60px;
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.8rem;
+    }
+    .bg-blue-light { background: #eff6ff; color: #2563eb; }
+    .bg-green-light { background: #f0fdf4; color: #16a34a; }
+    .bg-purple-light { background: #faf5ff; color: #9333ea; }
+    .text-purple { color: #9333ea; }
+
+    .link-arrow {
+        text-decoration: none; font-weight: 600; color: var(--primary-color); display: inline-flex; align-items: center;
+    }
+    .link-arrow .arrow { transition: transform 0.3s; margin-left: 5px; }
+    .card-modern:hover .link-arrow .arrow { transform: translateX(5px); }
+</style>
+{% endblock %}

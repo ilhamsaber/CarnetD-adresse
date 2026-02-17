@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center">
+        
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <div class="bg-dark text-white d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm" style="width: 80px; height: 80px;">
+                            <span class="fs-1">⚙️</span>
+                        </div>
+                        <h2 class="fw-bold text-dark">Administration</h2>
+                        
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3 py-2 mt-2">
+                            ⚠️ Zone à accès restreint
+                        </span>
+                    </div>
+
+                    <form action="{{ url_for('login_superadmin') }}" method="POST">
+                        
+                        <div class="mb-4">
+                            <label for="email" class="form-label fw-bold small text-uppercase text-muted">Identifiant Admin</label>
+                            <input type="email" class="form-control form-control-lg bg-light border-0" id="email" name="email" placeholder="admin@system.local" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold small text-uppercase text-muted">Clé de sécurité</label>
+                            <input type="password" class="form-control form-control-lg bg-light border-0" id="password" name="password" placeholder="••••••••••••" required>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-dark btn-lg rounded-pill shadow-sm fw-bold">
+                                Entrer dans le système
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="text-muted small fst-italic mb-0">
+                            Toute tentative d'intrusion sera enregistrée (IP Logged).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('home') }}" class="text-muted small text-decoration-none hover-underline">
+                    ← Retour au portail public
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Focus sombre pour l'admin */
+    .form-control:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(33, 37, 41, 0.15); /* Ombre noire légère */
+        border-color: #212529;
+    }
+    
+    .hover-underline:hover {
+        text-decoration: underline !important;
+    }
+</style>
+{% endblock %}

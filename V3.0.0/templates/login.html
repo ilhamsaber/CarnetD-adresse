@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header card-header-hope text-center">Connexion</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Mot de passe</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-hope-primary w-100">Se connecter</button>
+                </form>
+                <hr>
+                <div class="text-center">
+                    <p class="text-muted small">Nouveau patient ?</p>
+                    <a href="{{ url_for('register') }}" class="btn btn-sm btn-outline-secondary">Activer mon compte</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

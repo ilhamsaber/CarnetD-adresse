@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-secondary text-white fw-bold">
+                🖊️ Modifier mon Profil
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    
+                    <h5 class="text-hope-primary mb-3">Coordonnées</h5>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Nom (Non modifiable)</label>
+                            <input type="text" class="form-control" value="{{ user.nom }}" disabled>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Prénom (Non modifiable)</label>
+                            <input type="text" class="form-control" value="{{ user.prenom }}" disabled>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email (Identifiant)</label>
+                        <input type="text" class="form-control" value="{{ user.email }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Numéro de téléphone</label>
+                        <input type="text" name="telephone" class="form-control" value="{{ user.telephone }}" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Adresse Postale</label>
+                        <input type="text" name="adresse" class="form-control" value="{{ user.adresse }}" required>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="text-hope-primary mb-3">Sécurité</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Nouveau mot de passe (Laisser vide si inchangé)</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••">
+                        <div class="form-text">
+                            Si vous remplissez ce champ, votre mot de passe sera modifié. (8 car, Maj, Min, Chiffre, Symbole).
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="/" class="btn btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

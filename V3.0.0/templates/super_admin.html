@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-hope-primary">⚙️ Administration RH</h2>
+    <span class="badge bg-danger">Zone Super Admin</span>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">
+                👤 Embaucher un Admin
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-2">
+                        <label>Nom</label>
+                        <input type="text" name="nom" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label>Prénom</label>
+                        <input type="text" name="prenom" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label>Email Pro</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label>Téléphone</label>
+                        <input type="text" name="telephone" class="form-control" placeholder="+33 6..." required>
+                    </div>
+                    <div class="mb-2">
+                        <label>Adresse Bureau</label>
+                        <input type="text" name="adresse" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Mot de passe temporaire</label>
+                        <input type="password" name="password" class="form-control" required>
+                        <small class="text-muted" style="font-size: 0.7rem;">Respectez les règles de sécurité</small>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Créer le compte Admin</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-light fw-bold text-dark">
+                📋 Liste du Personnel Admin
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Tél</th>
+                            <th>Adresse</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for admin in admins %}
+                        <tr>
+                            <td>{{ admin.nom }} {{ admin.prenom }}</td>
+                            <td>{{ admin.email }}</td>
+                            <td>{{ admin.telephone }}</td>
+                            <td>{{ admin.adresse }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Aucun administrateur trouvé.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
