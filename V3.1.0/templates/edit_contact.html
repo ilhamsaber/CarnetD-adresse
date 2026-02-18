@@ -1,94 +1,200 @@
-{% extends 'base.html' %}
-
-{% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-10 col-lg-8">
-            <div class="card border-0 shadow-lg rounded-4">
-                
-                <div class="card-header bg-white border-bottom py-4 text-center">
-                    <div class="bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px;">
-                        <span class="fs-3">✏️</span>
-                    </div>
-                    <h3 class="fw-bold text-dark mb-1">Modifier le Dossier</h3>
-                    <p class="text-muted mb-0">{{ contact.nom }} {{ contact.prenom }}</p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Patient - Clinic Hope</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .profile-header {
+            /* On change légèrement la couleur pour différencier le patient si besoin, ou on garde le même */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+        .profile-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
+            background-size: 100px; opacity: 0.3;
+        }
+        .avatar {
+            width: 120px; height: 120px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 48px; color: #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; z-index: 1;
+        }
+        .profile-header h1 { font-size: 28px; margin-bottom: 10px; position: relative; z-index: 1; }
+        .role-badge {
+            display: inline-block; padding: 8px 20px; background: rgba(255,255,255,0.2);
+            border-radius: 20px; font-size: 14px; text-transform: uppercase;
+            letter-spacing: 1px; position: relative; z-index: 1;
+        }
+        .profile-body { padding: 40px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group { position: relative; animation: fadeIn 0.5s ease-out forwards; opacity: 0; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 8px; color: #555; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #667eea; font-size: 16px; }
+        .form-control, .form-select {
+            width: 100%; padding: 15px 15px 15px 45px; border: 2px solid #e0e0e0;
+            border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: #fafafa;
+            appearance: none; -webkit-appearance: none;
+        }
+        .form-control:focus, .form-select:focus { outline: none; border-color: #667eea; background: white; box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1); }
+        .password-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px; border-radius: 15px; margin-top: 30px;
+        }
+        .password-section h3 { color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-size: 18px; }
+        .password-section h3 i { color: #667eea; }
+        .btn-group { display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+        .btn {
+            padding: 15px 30px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+        .btn-secondary { background: #f0f0f0; color: #555; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        @keyframes fadeIn { to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar">
+                    <i class="fas fa-user-injured"></i>
                 </div>
+                <h1>{{ contact.prenom }} {{ contact.nom }}</h1>
+                <span class="role-badge">
+                    <i class="fas fa-file-medical"></i> Dossier Patient
+                </span>
+            </div>
 
-                <div class="card-body p-4 p-md-5">
-                    <form method="POST">
+            <div class="profile-body">
+                <form method="POST">
+                    <div class="form-grid">
                         
-                        <div class="row g-4 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Catégorie</label>
-                                <select name="categorie" class="form-select form-select-lg bg-light border-0 shadow-none">
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-tag"></i> Catégorie</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-list"></i>
+                                <select name="categorie" class="form-select">
                                     <option value="Patient" {% if contact.categorie == 'Patient' %}selected{% endif %}>Patient</option>
-                                    <option value="Fournisseur" {% if contact.categorie == 'Fournisseur' %}selected{% endif %}>Fournisseur</option>
-                                    <option value="Entreprise" {% if contact.categorie == 'Entreprise' %}selected{% endif %}>Entreprise</option>
-                                    <option value="Client" {% if contact.categorie == 'Client' %}selected{% endif %}>Client</option>
+                                    <option value="Urgence" {% if contact.categorie == 'Urgence' %}selected{% endif %}>Urgence</option>
+                                    <option value="Consultation" {% if contact.categorie == 'Consultation' %}selected{% endif %}>Consultation</option>
                                 </select>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Note Médicale / Info</label>
-                                <input type="text" name="fonction" class="form-control form-control-lg bg-light border-0" value="{{ contact.fonction }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Nom</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-signature"></i>
+                                <input type="text" name="nom" class="form-control" value="{{ contact.nom }}" required>
                             </div>
                         </div>
 
-                        <div class="row g-4 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Nom</label>
-                                <input type="text" name="nom" class="form-control form-control-lg bg-light border-0" value="{{ contact.nom }}" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Prénom</label>
-                                <input type="text" name="prenom" class="form-control form-control-lg bg-light border-0" value="{{ contact.prenom }}" required>
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Prénom</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-signature"></i>
+                                <input type="text" name="prenom" class="form-control" value="{{ contact.prenom }}" required>
                             </div>
                         </div>
 
-                        <div class="mb-4">
-                            <label class="form-label fw-bold text-muted small text-uppercase">Identifiant Email (non modifiable)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-0 text-muted">@</span>
-                                <input type="text" class="form-control form-control-lg bg-white border-0 ps-0" value="{{ contact.email }}" disabled>
-                            </div>
-                            <input type="hidden" name="email" value="{{ contact.email }}">
-                        </div>
-
-                        <div class="row g-4 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Téléphone</label>
-                                <input type="text" name="telephone" class="form-control form-control-lg bg-light border-0" value="{{ contact.telephone }}" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-muted small text-uppercase">Dernier Rendez-vous</label>
-                                <input type="text" name="rdv" class="form-control form-control-lg bg-light border-0" value="{{ contact.rdv }}" placeholder="JJ/MM/AAAA">
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-at"></i>
+                                <input type="email" name="email" class="form-control" value="{{ contact.email }}" required>
                             </div>
                         </div>
 
-                        <div class="mb-5">
-                            <label class="form-label fw-bold text-muted small text-uppercase">Adresse Résidentielle</label>
-                            <input type="text" name="adresse" class="form-control form-control-lg bg-light border-0" value="{{ contact.adresse }}">
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Téléphone</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-mobile-alt"></i>
+                                <input type="tel" name="telephone" class="form-control" value="{{ contact.telephone }}">
+                            </div>
                         </div>
 
-                        <div class="d-flex flex-column flex-md-row gap-3">
-                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1 rounded-pill shadow-sm fw-bold">
-                                Sauvegarder les modifications
-                            </button>
-                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
-                                Annuler
-                            </a>
+                        <div class="form-group">
+                            <label><i class="fas fa-briefcase"></i> Fonction</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-id-card"></i>
+                                <input type="text" name="fonction" class="form-control" value="{{ contact.fonction }}">
+                            </div>
                         </div>
-                    </form>
-                </div>
+
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-home"></i>
+                                <input type="text" name="adresse" class="form-control" value="{{ contact.adresse }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="password-section">
+                        <h3><i class="fas fa-notes-medical"></i> Suivi Médical</h3>
+                        <div class="form-group full-width">
+                            <label>Dernière consultation / RDV</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar-alt"></i>
+                                <input type="text" name="rdv" class="form-control" value="{{ contact.rdv }}" placeholder="Notes ou date...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Sauvegarder
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour Dashboard
+                        </a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-</div>
 
-<style>
-    /* Focus discret pour les champs */
-    .form-control:focus, .form-select:focus {
-        background-color: #f8f9fa !important;
-        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
-    }
-</style>
-{% endblock %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('.form-control, .form-select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() { this.parentElement.style.transform = 'scale(1.02)'; });
+                input.addEventListener('blur', function() { this.parentElement.style.transform = 'scale(1)'; });
+            });
+        });
+    </script>
+</body>
+</html>

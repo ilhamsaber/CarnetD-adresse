@@ -1,171 +1,252 @@
-/* --- DEFINITION DES COULEURS MODERNES --- */
+/* =========================================
+   1. VARIABLES & CONFIGURATION (THEME HOPE)
+   ========================================= */
 :root {
-    /* Un bleu plus profond et professionnel */
-    --primary-blue: #0d6efd; 
-    /* Un bleu plus foncé pour le texte principal */
-    --primary-dark: #0a58ca; 
-    /* Un vert sarcelle plus frais pour les accents */
-    --accent-teal: #20c997;
-    /* Un fond gris très clair, moins agressif que le blanc pur */
-    --bg-light: #f8f9fa;
-    /* Couleur du texte principal, pas tout à fait noir */
-    --text-dark: #2c3e50;
-    /* Rayon des arrondis pour les cartes */
-    --card-radius: 16px;
+    /* Couleurs Principales */
+    --primary-blue: #2563eb;       /* Bleu vibrant (HopeClinic) */
+    --primary-dark: #1e40af;       /* Bleu foncé (Survol) */
+    --secondary-color: #64748b;    /* Gris texte secondaire */
+    
+    /* Accents */
+    --accent-teal: #20c997;        /* Vert Sarcelle */
+    --accent-gradient: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); /* Le dégradé signature */
+    
+    /* Fonds & Bases */
+    --bg-light: #f8fafc;           /* Fond de page très clair (Slate 50) */
+    --text-dark: #1e293b;          /* Texte principal (Slate 800) */
+    --white: #ffffff;
+    
+    /* Dimensions */
+    --card-radius: 20px;           /* Arrondi moderne des cartes */
+    --btn-radius: 12px;            /* Arrondi des boutons */
 }
 
-/* --- TYPOGRAPHIE & BASE --- */
+/* =========================================
+   2. TYPOGRAPHIE & BASES
+   ========================================= */
 body {
-    font-family: 'Inter', sans-serif; /* Police très lisible pour le corps */
+    font-family: 'Poppins', sans-serif; /* Police principale */
     background-color: var(--bg-light);
     color: var(--text-dark);
     line-height: 1.6;
+    overflow-x: hidden; /* Évite le scroll horizontal involontaire */
 }
 
 h1, h2, h3, h4, h5, h6, .navbar-brand {
-    font-family: 'Poppins', sans-serif; /* Police moderne pour les titres */
+    font-family: 'Poppins', sans-serif;
     font-weight: 700;
     letter-spacing: -0.5px;
 }
 
-.text-hope-primary { color: var(--primary-blue) !important; }
-.text-primary-dark { color: var(--primary-dark) !important; }
+a { text-decoration: none; }
 
-/* --- NAVBAR MODERNE --- */
+/* Utilitaires de Texte */
+.text-gradient {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--primary-blue); /* Fallback */
+    font-weight: 700;
+}
+
+.bg-soft-blue {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+/* =========================================
+   3. NAVBAR MODERNE (Glassmorphism)
+   ========================================= */
 .navbar {
-    background-color: #ffffff !important; /* Navbar blanche */
-    backdrop-filter: blur(10px); /* Effet de flou si on scroll dessus */
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(12px);         /* Effet de flou derrière */
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
     padding-top: 1rem;
     padding-bottom: 1rem;
+    transition: all 0.3s ease;
 }
 
 .nav-link {
     font-weight: 500;
     color: var(--text-dark) !important;
+    transition: color 0.2s;
 }
 
-/* --- CARTES (CARDS) --- */
-.card {
-    border: none; /* On enlève les bordures grises moches */
+.nav-link:hover {
+    color: var(--primary-blue) !important;
+}
+
+/* =========================================
+   4. CARTES (CARDS)
+   ========================================= */
+.card, .card-modern {
+    border: none;
     border-radius: var(--card-radius);
-    background-color: #ffffff;
-    /* Ombre portée très douce et large pour un effet "flottant" */
+    background-color: var(--white);
+    /* Ombre douce pour effet flottant */
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    overflow: hidden; /* Pour que les headers respectent l'arrondi */
+    overflow: hidden;
 }
 
-/* Petit effet au survol des cartes */
-.card:hover {
+.card:hover, .card-modern:hover {
     transform: translateY(-5px);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
-    background-color: #ffffff;
+    background-color: var(--white);
     border-bottom: 1px solid rgba(0,0,0,0.05);
-    padding: 1.25rem;
+    padding: 1.5rem;
     font-weight: 700;
-    font-family: 'Poppins', sans-serif;
 }
 
-/* En-têtes colorés spécifiques */
-.card-header.bg-primary, .bg-hope-primary {
-    /* Dégradé subtil de bleu */
-    background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark)) !important;
-    color: white !important;
-}
-
-.card-header.bg-hope-accent, .bg-hope-accent {
-    /* Dégradé subtil de vert/sarcelle */
-    background: linear-gradient(135deg, var(--accent-teal), #00bfa5) !important;
-    color: white !important;
+/* Headers colorés spécifiques */
+.card-header-hope {
+    background: var(--accent-gradient);
+    color: white;
     border: none;
 }
 
-.card-body {
-    padding: 2rem;
-}
-
-/* --- BOUTONS MODERNES --- */
+/* =========================================
+   5. BOUTONS MODERNES
+   ========================================= */
 .btn {
-    padding: 0.6rem 1.5rem; /* Plus d'espace dans les boutons */
+    padding: 10px 24px;
     font-weight: 600;
-    border-radius: 10px; /* Coins légèrement arrondis par défaut */
-    transition: all 0.2s ease;
-}
-
-/* Bouton Primaire (Bleu) */
-.btn-primary, .btn-hope-primary {
-    background-color: var(--primary-blue);
+    border-radius: var(--btn-radius);
+    transition: all 0.3s ease;
     border: none;
-    box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
-}
-.btn-primary:hover, .btn-hope-primary:hover {
-    background-color: var(--primary-dark);
-    transform: translateY(-2px); /* Petit soulèvement au survol */
-    box-shadow: 0 6px 12px rgba(13, 110, 253, 0.3);
 }
 
-/* Bouton Accent (Vert/Sarcelle) */
-.btn-hope-accent, .btn-success {
-    background-color: var(--accent-teal) !important;
-    border: none !important;
+/* Bouton Principal (Gradient Blue) */
+.btn-primary, .btn-modern, .btn-primary-gradient {
+    background: var(--accent-gradient) !important;
     color: white !important;
-    box-shadow: 0 4px 6px rgba(32, 201, 151, 0.2);
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    border: none;
 }
-.btn-hope-accent:hover, .btn-success:hover {
-    background-color: #1aa179 !important;
+
+.btn-primary:hover, .btn-modern:hover, .btn-primary-gradient:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(32, 201, 151, 0.3);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
 }
 
-/* Boutons arrondis (pill) */
-.rounded-pill {
-    padding-left: 2rem !important;
-    padding-right: 2rem !important;
-}
-
-/* --- FORMULAIRES --- */
-.form-control, .form-select {
-    border-radius: 10px;
+/* Bouton Outline (Bordure) */
+.btn-outline-modern {
+    background: white;
     border: 1px solid #e2e8f0;
-    padding: 0.75rem 1rem;
+    color: #64748b;
+}
+.btn-outline-modern:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background-color: #f8fafc;
+}
+
+/* Bouton Danger Soft (Déconnexion) */
+.btn-danger-soft {
+    background: #fef2f2;
+    color: #ef4444;
+}
+.btn-danger-soft:hover {
+    background: #ef4444;
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+
+/* =========================================
+   6. FORMULAIRES & TABLES
+   ========================================= */
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 0.8rem 1rem;
     background-color: #fcfdfe;
+    font-size: 0.95rem;
 }
 
 .form-control:focus, .form-select:focus {
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1); /* Halo bleu doux */
-    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); /* Halo bleu */
+    background-color: var(--white);
 }
 
-/* --- TABLES --- */
+/* Tables */
 .table {
-    background: white;
-    border-radius: var(--card-radius);
-    overflow: hidden;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+    margin-bottom: 0;
 }
 .table thead th {
     background-color: #f1f5f9;
     color: #64748b;
     font-weight: 600;
     text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 1px;
-    border: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    border-bottom: none;
+    padding: 1rem;
 }
 .table td {
     vertical-align: middle;
+    padding: 1rem;
     border-bottom: 1px solid #f1f5f9;
 }
 
-/* --- ALERTS (Messages flash) --- */
-.alert {
-    border-radius: 12px;
-    font-weight: 500;
-    border: none;
+/* =========================================
+   7. ANIMATIONS & BACKGROUNDS (Home)
+   ========================================= */
+.animated-bg-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    z-index: -1;
+    animation: floatShape 20s infinite alternate;
 }
-.alert-success { background-color: #d1e7dd; color: #0f5132; }
-.alert-danger { background-color: #f8d7da; color: #842029; }
+
+.shape-1 {
+    width: 500px; height: 500px;
+    background: #bfdbfe; /* Bleu pâle */
+    top: -10%; right: -10%;
+}
+
+.shape-2 {
+    width: 400px; height: 400px;
+    background: #e0f2fe; /* Cyan pâle */
+    bottom: 0; left: -10%;
+    animation-delay: -5s;
+}
+
+@keyframes floatShape {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.floating-img {
+    animation: floatImage 6s ease-in-out infinite;
+}
+
+@keyframes floatImage {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+.pulse-anim {
+    animation: pulse-shadow 2s infinite;
+}
+
+@keyframes pulse-shadow {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+/* Alertes */
+.alert {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
